@@ -1,5 +1,6 @@
 // Consolidated Almanac.js
-// Combines functionality from all individual almanac.js files
+// This file contains functions for initializing the astronomical almanac calculations,
+// formatting and display of the data.
 
 // Global variables
 const lat = 39.6474 * Math.PI / 180; // Latitude in radians
@@ -235,7 +236,7 @@ function getTimezoneAbbreviation(date) {
 }
 
 //
-// SUN SECTION FUNCTIONS
+// Sun Section Functions
 //
 
 // Initialize the Sun section
@@ -320,7 +321,7 @@ function updateSunTimes(selectedDate) {
 }
 
 //
-// MOON SECTION FUNCTIONS
+// Moon Section Functions
 //
 
 // Initialize the Moon section
@@ -501,7 +502,7 @@ function displayMoon(phase) {
 }
 
 //
-// PLANETS SECTION FUNCTIONS
+// Planets Section Functions
 //
 
 // Initialize the Planets section

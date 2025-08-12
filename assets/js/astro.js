@@ -1,3 +1,11 @@
+/*
+These functions are used to compute various astronomical calculations,
+derived from various sources:
+- Jean Meeus, Astronomical Algorithms
+- P. Kenneth Seidelmann, Explanatory Supplement to the Astronomical Almanac
+- Greg Miller, www.celestialprogramming.com
+*/
+
 const toRad = Math.PI / 180.0;
 const toDeg = 180.0 / Math.PI;
 

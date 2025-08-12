@@ -16,8 +16,8 @@ The application has been consolidated from separate pages into a single-page app
 - The application still uses shared libraries `astro.js` and `kepler.js`
 
 ## Usage
-
-Open `index.html` in a web browser and use the tabs to navigate between different sections.
+ The rendered page can be viewed at:
+ <https://westminster-astronomical-society.github.io/almanac/>
 
 ## Location
 

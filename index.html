@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astronomical Almanac</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Astronomical Almanac</h1>
+        
+        <div class="location-info" id="coordinates">
+            Blaine F. Roelke Memorial Observatory<br>
+            39.6474°N, 76.9873°W
+        </div>
+        
+        <button class="location-button" id="locationButton" onclick="getCurrentLocation()">
+            Get My Current Location
+        </button>
+        
+        <div class="tab-container">
+            <button class="tab active" onclick="switchTab('time')">Time</button>
+            <button class="tab" onclick="switchTab('sun')">Sun</button>
+            <button class="tab" onclick="switchTab('moon')">Moon Phase</button>
+            <button class="tab" onclick="switchTab('planets')">Planets</button>
+        </div>
+        
+        <!-- Time Section -->
+        <div id="time-section" class="section-content active section-container">
+            <h2 class="section-title">Time Display</h2>
+            <div class="time-display">
+                <div class="time-label">Local Time</div>
+                <div class="time-value" id="localTime">--:--:--</div>
+            </div>
+            
+            <div class="time-display">
+                <div class="time-label">UTC (Coordinated Universal Time)</div>
+                <div class="time-value" id="utcTime">--:--:--</div>
+            </div>
+            
+            <div class="time-display">
+                <div class="time-label">LAST (Local Apparent Sidereal Time)</div>
+                <div class="time-value" id="lastTime">--h --m --s</div>
+            </div>
+        </div>
+        
+        <!-- Sun Section -->
+        <div id="sun-section" class="section-content section-container">
+            <h2 class="section-title">Sunrise, Sunset & Twilight</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="date" id="sunDatePicker">
+            </div>
+            <div id="today" class="section"></div>
+            <div id="tomorrow" class="section"></div>
+        </div>
+        
+        <!-- Moon Section -->
+        <div id="moon-section" class="section-content section-container">
+            <h2 class="section-title">Current Moon Phase</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="date" id="moonDatePicker" onchange="updateMoonPhaseForDate()">
+            </div>
+            <img id="moon" style="display: none;" src="assets/images/moon.jpg" alt="moon" />
+            <div class="main-container">
+                <div class="left-column">
+                    <canvas id="canvas" width=324 height=324></canvas>
+                    <div class="credit">Moon Image Credit: NASA</div>
+                </div>
+                <div class="right-column">
+                    <div class="info-item">
+                        <div class="info-label">Date</div>
+                        <div class="info-value" id="selectedDate">--</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Moon Phase</div>
+                        <div class="info-value" id="phaseName">--</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Illumination</div>
+                        <div class="info-value" id="illuminationPercent">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Planets Section -->
+        <div id="planets-section" class="section-content section-container">
+            <h2 class="section-title">Planetary Positions</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="date" id="planetDatePickerDate">
+                <input type="time" id="planetDatePickerTime" step="60">
+            </div>
+            <div class="section">
+                <table id="planetTable">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>RA (J2000)</th>
+                            <th>Dec (J2000)</th>
+                            <th>Dist (AU)</th>
+                            <th>Altitude</th>
+                            <th>Azimuth</th>
+                        </tr>
+                    </thead>
+                    <tbody id="planetTableBody">
+                    </tbody>
+                </table>
+                <div style="margin-top: 20px; text-align: left; font-size: 0.95em; color: #444; background: #f8f9fa; border-radius: 5px; padding: 12px;">
+                    <strong>Note:</strong> Positions are calculated using the low precision algorithm described in Chapter 8 of the Explanatory Supplement to the Astronomical Almanac. See <a href="https://ssd.jpl.nasa.gov/?planet_pos" target="_blank">Keperian Elements for Approximate Positions of the Major Planets</a> at JPL Solar System Dynamics for a general overview.<br><br>
+                    The positions should be accurate enough for most purposes but since it only has elements for Earth-Moon barycenter, there is some parallax error and apparent positions will differ slightly from that of a topocentric observer.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/astro.js"></script>
+    <script src="assets/js/kepler.js"></script>
+    <script src="assets/js/almanac.js"></script>
+    <script>
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all section contents
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activate selected tab and content
+            document.getElementById(tabName + '-section').classList.add('active');
+            document.querySelector('.tab[onclick="switchTab(\'' + tabName + '\')"]').classList.add('active');
+            
+            // Update URL hash without page jump
+            const scrollPosition = window.scrollY;
+            window.location.hash = tabName;
+            window.scrollTo(0, scrollPosition);
+        }
+
+        // Initialize everything on page load
+        window.addEventListener('load', function() {
+            // Initialize all sections
+            initializeAlmanac();
+            
+            // Handle URL hash for direct links
+            const hash = window.location.hash.substring(1);
+            if (hash === 'sun' || hash === 'moon' || hash === 'planets' || hash === 'time') {
+                switchTab(hash);
+            }
+        });
+        
+        // Listen for hash changes
+        window.addEventListener('hashchange', function() {
+            const hash = window.location.hash.substring(1);
+            if (hash === 'sun' || hash === 'moon' || hash === 'planets' || hash === 'time') {
+                switchTab(hash);
+            }
+        });
+    </script>
+</body>
+</html>

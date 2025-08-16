@@ -38,19 +38,7 @@ function initializeAlmanac() {
     initializePlanets();
 }
 
-//
-// TIME SECTION FUNCTIONS
-//
-
-// Initialize the Time section
-function initializeTime() {
-    // Start updating times every second
-    setInterval(updateTimes, 1000);
-
-    // Initial time update
-    updateTimes();
-}
-
+// Default location
 function getLocation() {
     // Set default coordinates and display
     document.getElementById('coordinates').innerHTML =
@@ -131,6 +119,19 @@ function getCurrentLocation() {
             "Geolocation not supported. Using Blaine F. Roelke Memorial Observatory.";
         document.getElementById('locationButton').style.display = 'none';
     }
+}
+
+//
+// TIME SECTION FUNCTIONS
+//
+
+// Initialize the Time section
+function initializeTime() {
+    // Start updating times every second
+    setInterval(updateTimes, 1000);
+
+    // Initial time update
+    updateTimes();
 }
 
 // Update all time displays

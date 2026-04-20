@@ -216,12 +216,24 @@ var h0 = {
 };
 
 function getSunTimes(jd, lat, lon, ra, dec, h0) {
-    const cosH = (Math.sin(h0 * Math.PI / 180.0) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
-    const H0 = Math.acos(cosH) * 180.0 / Math.PI;
+    return getRiseTransitSet(jd, lat, lon, ra, dec, h0);
+}
 
+function getRiseTransitSet(jd, lat, lonWestPositive, ra, dec, altitudeDeg) {
     const gmst = greenwichMeanSiderealTime(Math.floor(jd) + .5) * toDeg;
+    const transit = (ra * toDeg + lonWestPositive * toDeg - gmst) / 360.0;
 
-    const transit = (ra * toDeg + lon * toDeg - gmst) / 360.0;
+    const cosLatCosDec = Math.cos(lat) * Math.cos(dec);
+    if (Math.abs(cosLatCosDec) < 1e-12) {
+        return [constrain(transit) * 24.0, NaN, NaN];
+    }
+
+    const cosH = (Math.sin(altitudeDeg * toRad) - Math.sin(lat) * Math.sin(dec)) / cosLatCosDec;
+    if (cosH < -1 || cosH > 1) {
+        return [constrain(transit) * 24.0, NaN, NaN];
+    }
+
+    const H0 = Math.acos(cosH) * toDeg;
     const rise = transit - (H0 / 360.0);
     const set = transit + (H0 / 360.0);
 

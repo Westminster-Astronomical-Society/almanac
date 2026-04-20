@@ -538,8 +538,13 @@ function getSelectedDateTime(dateInput, timeInput) {
     return new Date(`${dateStr}T${timeStr}`);
 }
 
+const PLANET_EVENT_ALTITUDE_DEG = -0.5667;
+
 function computePlanetTable(date) {
     const jd = JulianDateFromUnixTime(date.getTime());
+    const observerLat = latitude * Math.PI / 180;
+    const observerLon = longitude * Math.PI / 180;
+    const observerLonMeeus = -observerLon;
     
     const planetTableBody = document.getElementById("planetTableBody");
     planetTableBody.innerHTML = "";
@@ -554,10 +559,20 @@ function computePlanetTable(date) {
 
         const planetPos = computePlanetShort(i, jd);
         const geocentricPos = sub(planetPos, earthPos);
-        const [ra, dec, distance] = xyzToRaDec(geocentricPos);
+        const [ra, dec] = xyzToRaDec(geocentricPos);
         
         // Convert to alt/az
-        const [az, alt] = raDecToAltAz(ra, dec, lat, lon, jd);
+        const [az, alt] = raDecToAltAz(ra, dec, observerLat, observerLon, jd);
+
+        // Compute rise/transit/set times in UTC hours, then format as local time
+        const [transit, rise, set] = getRiseTransitSet(
+            jd,
+            observerLat,
+            observerLonMeeus,
+            ra,
+            dec,
+            PLANET_EVENT_ALTITUDE_DEG
+        );
         
         // Create table row
         const row = planetTableBody.insertRow();
@@ -565,9 +580,11 @@ function computePlanetTable(date) {
             <td class="planet-name">${planetNames[i]}</td>
             <td class="ra">${formatRA(ra)}</td>
             <td class="dec">${formatDec(dec)}</td>
-            <td class="distance">${distance.toFixed(6)}</td>
-            <td class="altitude">${formatAltAz(alt)}</td>
-            <td class="azimuth">${formatAltAz(az)}</td>
+            <td class="altitude">${formatAltitude(alt)}</td>
+            <td class="azimuth">${formatAzimuth(az)}</td>
+            <td class="rise">${formatEventTime(rise, date)}</td>
+            <td class="transit">${formatEventTime(transit, date)}</td>
+            <td class="set">${formatEventTime(set, date)}</td>
         `;
     }
 }
@@ -581,16 +598,50 @@ function sub(a, b) {
 }
 
 function formatRA(radians) {
-    const degrees = radians * 180 / Math.PI;
-    return degreesToHMS(degrees);
+    let hours = radians * 12 / Math.PI;
+    hours = ((hours % 24) + 24) % 24;
+    let totalMinutes = Math.round(hours * 60);
+    if (totalMinutes >= 24 * 60) totalMinutes = 0;
+
+    const hh = Math.floor(totalMinutes / 60);
+    const mm = totalMinutes % 60;
+    return `${String(hh).padStart(2, '0')}h ${String(mm).padStart(2, '0')}m`;
 }
 
 function formatDec(radians) {
     const degrees = radians * 180 / Math.PI;
-    return degreesToDMS(degrees);
+    return formatSignedDegreesToMinute(degrees);
 }
 
-function formatAltAz(radians) {
+function formatAltitude(radians) {
     const degrees = radians * 180 / Math.PI;
-    return degreesToDMS(degrees);
+    return formatSignedDegreesToMinute(degrees);
+}
+
+function formatAzimuth(radians) {
+    let degrees = radians * 180 / Math.PI;
+    degrees = ((degrees % 360) + 360) % 360;
+    let totalMinutes = Math.round(degrees * 60);
+    if (totalMinutes >= 360 * 60) totalMinutes = 0;
+
+    const deg = Math.floor(totalMinutes / 60);
+    const min = totalMinutes % 60;
+    return `${String(deg).padStart(3, '0')}&#176; ${String(min).padStart(2, '0')}'`;
+}
+
+function formatSignedDegreesToMinute(degrees) {
+    const sign = degrees < 0 ? '-' : '+';
+    const absDegrees = Math.abs(degrees);
+    const totalMinutes = Math.round(absDegrees * 60);
+    const deg = Math.floor(totalMinutes / 60);
+    const min = totalMinutes % 60;
+
+    return `${sign}${String(deg).padStart(2, '0')}&#176; ${String(min).padStart(2, '0')}'`;
+}
+
+function formatEventTime(hours, date) {
+    if (!Number.isFinite(hours)) return '--';
+    let d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0));
+    d = new Date(d.getTime() + hours * 3600000);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 }

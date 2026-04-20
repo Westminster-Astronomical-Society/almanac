@@ -92,6 +92,10 @@ body {
 	border-left: 4px solid #5a5a5a;
 }
 
+#planets-section .section {
+	overflow-x: auto;
+}
+
 .info-item {
 	margin: 20px 0;
 	padding: 15px;
@@ -198,8 +202,8 @@ tr:hover {
 	font-weight: bold;
 	text-align: left;
 }
-td.ra, td.dec, td.distance, td.altitude, td.azimuth {
-	text-align: right;
+td.ra, td.dec, td.altitude, td.azimuth, td.rise, td.transit, td.set {
+	text-align: center;
 }
 .info-value {
 	font-size: 1.2em;
